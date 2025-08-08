@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hira Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script>
+    async function fetchTickets() {
+      try {
+        // Fixed: match server GET endpoint & port
+        const res = await fetch('http://localhost:3000/data');
+        const tickets = await res.json();
+
+        const tbody = document.getElementById('ticket-body');
+        tbody.innerHTML = ''; // Clear table before adding rows
+
+        tickets.forEach(ticket => {
+          const row = document.createElement('tr');
+          row.className = 'border-b border-gray-200 hover:bg-gray-50';
+
+          row.innerHTML = `
+            <td class="px-4 py-2 font-medium">${ticket.ticketId || ''}</td>
+            <td class="px-4 py-2">${ticket.summary || ''}</td>
+            <td class="px-4 py-2">${ticket.description || ''}</td>
+            <td class="px-4 py-2">${ticket.assignee?.emailAddress || ''}</td>
+            <td class="px-4 py-2">${ticket.dueDate || ''}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      } catch (err) {
+        console.error('Error fetching tickets:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', fetchTickets);
+  </script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+  <div class="container mx-auto py-8">
+    <h1 class="text-4xl font-bold mb-6 text-center text-indigo-600">Hira Dashboard</h1>
+    <div class="bg-white shadow-lg rounded-lg overflow-hidden">
+      <table class="min-w-full table-auto">
+        <thead class="bg-indigo-600 text-white">
+          <tr>
+            <th class="px-4 py-2 text-left">Ticket ID</th>
+            <th class="px-4 py-2 text-left">Summary</th>
+            <th class="px-4 py-2 text-left">Description</th>
+            <th class="px-4 py-2 text-left">Assignee</th>
+            <th class="px-4 py-2 text-left">Due Date</th>
+          </tr>
+        </thead>
+        <tbody id="ticket-body" class="bg-white">
+          <!-- Tickets will be populated here -->
+        </tbody>
+      </table>
+    </div>
+    <div class="text-center mt-4">
+      <button onclick="fetchTickets()" class="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded">
+        Refresh Data
+      </button>
+    </div>
+  </div>
+</body>
+</html>
